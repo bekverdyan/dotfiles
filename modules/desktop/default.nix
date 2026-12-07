@@ -15,6 +15,7 @@
     ./real-size.nix
     ./ranger.nix
     ./emulator-limits.nix
+    ./notifications.nix
     ./login.nix
   ];
 
