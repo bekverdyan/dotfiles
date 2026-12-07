@@ -18,12 +18,14 @@
     lightdm.enable = true;
     # Desktop 9 goes to an external monitor while one is plugged in
     externalMonitor.desktops = [ "9" ];
-    # Android emulators together: half the 8 CPU threads, at most 4 GB of
-    # the 16 GB RAM (slowed and swapped above 3.5 GB)
+    # Android emulators together: half the 8 CPU threads, at most 6 GB of
+    # the 16 GB RAM (slowed and swapped above 5 GB). 4 GB was too little for
+    # Android 17 with 3 GB of its own: it swapped until its system died
+    # (the player's two-hop check, 2026-12-04).
     emulatorLimits = {
       enable = true;
       cpuQuota = "400%";
-      memoryHigh = "5376M";
+      memoryHigh = "5G";
       memoryMax = "6G";
     };
 
