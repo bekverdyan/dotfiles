@@ -29,7 +29,8 @@ theme) is defined here.
     (Super+E: the emulator at a real screen's size), `emulator-limits.nix`
     (`dotfiles.emulatorLimits`: Android emulators capped in
     `emulator.slice`), `weather.nix` (`dotfiles.weather`: Open-Meteo in
-    polybar, click for the forecast), `notifications.nix` (dunst), `login.nix`
+    polybar, click a part for a notification, right-click for the
+    forecast), `notifications.nix` (dunst), `login.nix`
     (`dotfiles.lightdm.enable`: `lightdm-setup`). Option
     `dotfiles.wallpaper`.
   - `laptop/` (`dotfiles.laptop.enable`, plus `battery`, `adapter`,

@@ -1,5 +1,6 @@
 # The weather in polybar, from Open-Meteo (free, no API key): now / feels
-# like, wind and today's high / low; a click opens a 7-day forecast in rofi.
+# like, wind and today's high / low; a click on a part tells more about it
+# (dunst); a right-click opens a 7-day forecast in rofi.
 # The place's coordinates are a host fact (dotfiles.weather).
 { config, lib, pkgs, ... }:
 let
@@ -10,13 +11,14 @@ let
 
   url = "https://api.open-meteo.com/v1/forecast"
     + "?latitude=${toString cfg.latitude}&longitude=${toString cfg.longitude}"
-    + "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day"
+    + "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day"
     + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max"
     + "&timezone=auto&forecast_days=7";
 
   # Shared by both scripts: refresh the cached forecast every 15 minutes,
   # keep the old one when offline, and give up on it after 3 hours.
   # sky CODE IS_DAY prints "color glyph" for a WMO weather code.
+  # describe CODE prints its name.
   common = ''
     cache=''${XDG_CACHE_HOME:-$HOME/.cache}/weather.json
     age() { echo $(( $(date +%s) - $(stat -c %Y "$cache" 2>/dev/null || echo 0) )); }
@@ -44,10 +46,50 @@ let
         *) echo "${nord.fg} ${md "f0590"}" ;;
       esac
     }
+
+    describe() {
+      case $1 in
+        0) echo Clear ;; 1) echo "Mostly clear" ;; 2) echo "Partly cloudy" ;; 3) echo Overcast ;;
+        45|48) echo Fog ;;
+        51|53|55) echo Drizzle ;; 56|57) echo "Freezing drizzle" ;;
+        61|63) echo Rain ;; 65) echo "Heavy rain" ;; 66|67) echo "Freezing rain" ;;
+        71|73|77) echo Snow ;; 75) echo "Heavy snow" ;;
+        80|81) echo "Rain showers" ;; 82) echo "Violent rain showers" ;;
+        85|86) echo "Snow showers" ;;
+        95) echo Thunderstorm ;; 96|99) echo "Thunderstorm with hail" ;;
+        *) echo "Weather code $1" ;;
+      esac
+    }
+  '';
+
+  # A click on a part of the bar: a notification about it (sky, temp, wind
+  # or day), replacing the previous one
+  weatherInfo = pkgs.writeShellScript "weather-info" ''
+    ${common}
+    notify() {
+      ${pkgs.libnotify}/bin/notify-send -a weather -h string:x-dunst-stack-tag:weather "$1" "$2"
+    }
+    [ -n "$cache" ] || { notify Weather "No weather data (offline?)"; exit 0; }
+    IFS=$'\t' read -r t feels wind gusts dir code hi lo rain < <(${jq} -r '[
+      (.current | .temperature_2m, .apparent_temperature, .wind_speed_10m, .wind_gusts_10m // 0,
+        .wind_direction_10m // 0 | round + 0),
+      .current.weather_code,
+      (.daily | .temperature_2m_max[0], .temperature_2m_min[0], .precipitation_probability_max[0] // 0
+        | round + 0)] | @tsv' "$cache")
+    case $1 in
+      sky) notify "$(describe "$code")" "Now in ${cfg.place}" ;;
+      temp) notify "Temperature ''${t}°" "Feels like ''${feels}°" ;;
+      wind)
+        # The direction it blows from, in 8 compass points
+        from=(north north-east east south-east south south-west west north-west)
+        notify "Wind ''${wind} km/h" "Gusts up to ''${gusts} km/h, from the ''${from[(dir + 22) / 45 % 8]}" ;;
+      day) notify "Today: high ''${hi}°, low ''${lo}°" "Chance of rain ''${rain}%" ;;
+    esac
   '';
 
   # The bar: icon 1°/-3°  wind 8  8° -1° (now / feels like, wind in km/h,
-  # today's high and low in bold); nothing offline
+  # today's high and low in bold); nothing offline. Each part is a click
+  # area for weatherInfo; the rest of the module opens the forecast.
   weatherStatus = pkgs.writeShellScript "weather-status" ''
     ${common}
     [ -n "$cache" ] || exit 0
@@ -59,9 +101,10 @@ let
     read -r color glyph < <(sky "$code" "$day")
     icon() { printf '%%{F%s}%%{T3}%s%%{T-}%%{F-}' "$1" "$2"; }
     bold() { printf '%%{F%s}%%{T4}%s°%%{T-}%%{F-}' "$1" "$2"; }
-    echo "$(icon "$color" "$glyph") ''${t}°/''${feels}°" \
-      " ${barIcon nord.frost3 (md "f059d")} ''${wind}" \
-      " $(bold "${nord.orange}" "$hi") $(bold "${nord.frost3}" "$lo")"
+    on() { printf '%%{A1:${weatherInfo} %s:}%s%%{A}' "$1" "$2"; }
+    echo "$(on sky "$(icon "$color" "$glyph")") $(on temp "''${t}°/''${feels}°")" \
+      " $(on wind "${barIcon nord.frost3 (md "f059d")} ''${wind}")" \
+      " $(on day "$(bold "${nord.orange}" "$hi") $(bold "${nord.frost3}" "$lo")")"
   '';
 
   # The click: now and the next 7 days in rofi
@@ -120,7 +163,9 @@ in
       exec = weatherStatus;
       # Cheap: it only fetches when the cache is 15 minutes old
       interval = 60;
+      # Left-click on a part: weatherInfo; on a gap, or right-click: the forecast
       click.left = "${weatherMenu} &";
+      click.right = "${weatherMenu} &";
     };
   };
 }
