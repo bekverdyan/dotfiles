@@ -16,6 +16,7 @@
     ./ranger.nix
     ./emulator-limits.nix
     ./notifications.nix
+    ./weather.nix
     ./login.nix
   ];
 

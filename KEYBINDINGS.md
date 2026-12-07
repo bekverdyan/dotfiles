@@ -67,6 +67,7 @@ All **(custom)**.
 | Left-click Wi-Fi name | Open the Wi-Fi menu **(custom)** |
 | Left-click Bluetooth (󰂯) | Open the Bluetooth menu **(custom)** |
 | Scroll on brightness (󰖨) | Screen brightness up / down by 5%, sun flashes yellow / red **(custom)** |
+| Left-click the weather | 7-day forecast (rofi); `Esc` closes it **(custom)** |
 
 ## Notifications (dunst)
 

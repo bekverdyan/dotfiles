@@ -97,6 +97,7 @@ in
             ++ lib.optional laptop "backlight"
             ++ [ "pulseaudio" "wifi" "bluetooth" ]
             ++ lib.optional laptop "battery"
+            ++ lib.optional config.dotfiles.weather.enable "weather"
             ++ [ "date" ]
           );
           wm-restack = "bspwm";

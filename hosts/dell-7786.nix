@@ -27,6 +27,14 @@
       memoryMax = "4G";
     };
 
+    # The weather in polybar; Yerevan, from the time zone (Asia/Yerevan)
+    weather = {
+      enable = true;
+      place = "Yerevan";
+      latitude = 40.18;
+      longitude = 44.51;
+    };
+
     laptop = {
       enable = true;
       battery = "BAT0";
