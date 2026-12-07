@@ -82,6 +82,7 @@ in
             # font 3: icons, a bit larger than the text; the Propo variant
             # gives icons their full width, so they don't touch the text
             "JetBrainsMono Nerd Font Propo:size=13;3"
+            "JetBrainsMono Nerd Font:style=Bold:size=10;2" # font 4: bold text
           ];
           padding = 1;
           module.margin = 1;
@@ -97,6 +98,7 @@ in
             ++ lib.optional laptop "backlight"
             ++ [ "pulseaudio" "wifi" "bluetooth" ]
             ++ lib.optional laptop "battery"
+            ++ lib.optional config.dotfiles.weather.enable "weather"
             ++ [ "date" ]
           );
           wm-restack = "bspwm";
