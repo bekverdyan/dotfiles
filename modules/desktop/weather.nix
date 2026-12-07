@@ -1,4 +1,4 @@
-# The weather in polybar, from Open-Meteo (free, no API key): now, feels
+# The weather in polybar, from Open-Meteo (free, no API key): now / feels
 # like, wind and today's high / low; a click opens a 7-day forecast in rofi.
 # The place's coordinates are a host fact (dotfiles.weather).
 { config, lib, pkgs, ... }:
@@ -46,7 +46,8 @@ let
     }
   '';
 
-  # The bar: icon 1°  feels -3°  wind 8 km/h  high 8° low -1°; nothing offline
+  # The bar: icon 1°/-3°  wind 8  8° -1° (now / feels like, wind in km/h,
+  # today's high and low in bold); nothing offline
   weatherStatus = pkgs.writeShellScript "weather-status" ''
     ${common}
     [ -n "$cache" ] || exit 0
@@ -57,9 +58,10 @@ let
       (.daily | .temperature_2m_max[0], .temperature_2m_min[0] | round + 0)] | @tsv' "$cache")
     read -r color glyph < <(sky "$code" "$day")
     icon() { printf '%%{F%s}%%{T3}%s%%{T-}%%{F-}' "$1" "$2"; }
-    echo "$(icon "$color" "$glyph") ''${t}°  %{F${nord.muted}}feels%{F-} ''${feels}°" \
-      " ${barIcon nord.frost3 (md "f059d")} ''${wind} km/h" \
-      " ${barIcon nord.orange (md "f005d")}''${hi}° ${barIcon nord.frost3 (md "f0045")}''${lo}°"
+    bold() { printf '%%{F%s}%%{T4}%s°%%{T-}%%{F-}' "$1" "$2"; }
+    echo "$(icon "$color" "$glyph") ''${t}°/''${feels}°" \
+      " ${barIcon nord.frost3 (md "f059d")} ''${wind}" \
+      " $(bold "${nord.orange}" "$hi") $(bold "${nord.frost3}" "$lo")"
   '';
 
   # The click: now and the next 7 days in rofi
