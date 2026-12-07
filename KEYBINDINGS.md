@@ -68,6 +68,14 @@ All **(custom)**.
 | Left-click Bluetooth (󰂯) | Open the Bluetooth menu **(custom)** |
 | Scroll on brightness (󰖨) | Screen brightness up / down by 5%, sun flashes yellow / red **(custom)** |
 
+## Notifications (dunst)
+
+| Action | Result |
+|---|---|
+| Left-click a notification | Close it **(custom)** |
+| Middle-click a notification | Run its action, then close it **(custom)** |
+| Right-click a notification | Close all **(custom)** |
+
 ## Wi-Fi menu (networkmanager_dmenu, `Super+N`)
 
 Runs in rofi, so rofi's keys apply: type to filter, `Enter` to pick, `Esc`
