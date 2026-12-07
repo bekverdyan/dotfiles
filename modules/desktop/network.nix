@@ -104,8 +104,8 @@ in
       gui_if_available = False
 
       [nmdm]
-      # No notification daemon is running
-      show_notifications = False
+      # Connect / disconnect results as notifications (dunst)
+      show_notifications = True
     '';
 
     services.polybar.settings = {
