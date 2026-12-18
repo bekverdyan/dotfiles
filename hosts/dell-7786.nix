@@ -29,6 +29,10 @@
       memoryMax = "6G";
     };
 
+    # Samples memory and pressure to disk every 5 s, to find out what the
+    # hard freezes (inputs dead, only the power button helps) come from
+    freezeLog.enable = true;
+
     # The weather in polybar; Yerevan, from the time zone (Asia/Yerevan)
     weather = {
       enable = true;
