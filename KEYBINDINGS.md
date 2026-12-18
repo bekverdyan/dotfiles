@@ -15,6 +15,8 @@ Bindings marked **(custom)** are set in `modules/`; the rest are the app's defau
 |---|---|
 | `Alt+Shift` | Switch layout: US → Armenian (alt. phonetic: `8` is Ր, `R` is Ռ) → Russian (phonetic) → US; polybar shows its flag 🇺🇸 / 🇦🇲 / 🇷🇺 **(custom)** |
 | `Caps Lock` | Acts as `Esc` **(custom)** |
+| `Alt+SysRq+F` | When the system is frozen: the kernel kills the biggest memory user; if the system comes back, it was out of memory (needs `kernel.sysrq = 1`, HOST-PACKAGES.md §10) **(custom)** |
+| `Alt+SysRq+S`, `U`, `B` | When the system is frozen: sync disks, remount read-only, reboot; safer than holding the power button **(custom)** |
 
 ## bspwm + sxhkd (window manager)
 

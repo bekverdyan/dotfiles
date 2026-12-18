@@ -184,6 +184,32 @@ sudo cryptsetup luksOpen /dev/sdX1 data   # then mount /dev/mapper/data
 sudo cryptsetup close data
 ```
 
+## 10. Freeze diagnosis
+
+No packages to install, only two config files. They go with `freeze-log.nix`
+(`dotfiles.freezeLog`) and help find out why the system sometimes freezes
+until a power-button reset. journald syncs to disk only every 5 minutes, so
+a reset loses the last minutes. These settings make it sync every 10 s and
+turn on all the SysRq keys. Arch allows only sync (`16`) by default.
+
+```sh
+sudo mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nSyncIntervalSec=10s\n' | sudo tee /etc/systemd/journald.conf.d/sync.conf
+sudo systemctl restart systemd-journald
+echo 'kernel.sysrq = 1' | sudo tee /etc/sysctl.d/90-sysrq.conf
+sudo sysctl --system
+```
+
+When the system freezes, before reaching for the power button:
+
+1. `Alt+SysRq+F` runs the OOM killer once. If the system comes back, it
+   was out of memory.
+2. If not, `Alt+SysRq+S`, then `U`, then `B` syncs the disks, remounts
+   them read-only and reboots. That is safer than holding the power button.
+
+The log of the boot that froze is in `journalctl -b -1` and
+`~/.local/state/freeze-log/current.log`.
+
 ## Optional: zsh as the login shell
 
 zsh is installed and configured by Home Manager, but the login shell is still
@@ -206,4 +232,4 @@ sudo pacman -S --needed nix xorg-server xorg-xinit mesa xf86-video-nouveau \
   bluez-utils power-profiles-daemon
 ```
 
-Then do the setup steps from sections 2, 4, 7 and 8.
+Then do the setup steps from sections 2, 4, 7, 8 and 10.

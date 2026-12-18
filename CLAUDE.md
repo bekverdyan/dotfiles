@@ -28,7 +28,9 @@ theme) is defined here.
     `dotfiles.externalMonitor`), `visualizers.nix` (cava, MilkDrop), `real-size.nix`
     (Super+E: the emulator at a real screen's size), `emulator-limits.nix`
     (`dotfiles.emulatorLimits`: Android emulators capped in
-    `emulator.slice`), `weather.nix` (`dotfiles.weather`: Open-Meteo in
+    `emulator.slice`), `freeze-log.nix` (`dotfiles.freezeLog`: memory,
+    PSI and top processes synced to `~/.local/state/freeze-log/` every
+    5 s, to diagnose hard freezes), `weather.nix` (`dotfiles.weather`: Open-Meteo in
     polybar, click a part for a notification, right-click for the
     forecast), `notifications.nix` (dunst), `login.nix`
     (`dotfiles.lightdm.enable`: `lightdm-setup`). Option

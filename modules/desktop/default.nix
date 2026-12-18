@@ -15,6 +15,7 @@
     ./real-size.nix
     ./ranger.nix
     ./emulator-limits.nix
+    ./freeze-log.nix
     ./notifications.nix
     ./weather.nix
     ./login.nix
